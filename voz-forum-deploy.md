@@ -412,3 +412,6 @@ Triệu chứng: gửi trả lời (thread DM tường) xong thanh đỏ `#app.i
 - Triệu chứng: tạo key `blob_put_failed_403`, key cũ 401, trang connect báo chưa có key. Kiểm tra Vercel: store `tuivoz-keys` vẫn connect project, token chưa hết hạn, nhưng `billingState: suspended`, `usageQuotaExceeded: true`, `status: limits-exceeded-suspended` — Hobby chỉ 2.000 advanced operations/tháng (put/list), mỗi request stable-key trước §7.30 tốn list+get+list+put, hàng trăm call liên tục đốt hết quota; vượt quota là khoá Blob 30 ngày, tạo store mới cũng bị chặn (`usage_threshold_limits_reached`).
 - Fix code: `api/_keys.js` đọc record bằng GET trực tiếp URL private (simple operation) thay `list()` (advanced), delete cũng dựng URL trực tiếp, cache resolve 30s trong isolate. Sau fix mỗi request thường tốn tối đa 1 simple op, put chỉ khi tạo key/rotate.
 - Gotcha: code fix không gỡ suspend hiện tại. Muốn chạy lại ngay phải chuyển backend sang Upstash Redis/KV (code đã ưu tiên `KV_REST_API_*`/`UPSTASH_REDIS_REST_*`), nâng Pro, hoặc chờ hết 30 ngày.
+
+### §7.32 Chuyển kho stable key sang Upstash Redis
+- Blob Hobby vượt quota advanced operations bị suspend 30 ngày (put/get 403, key 401). Người dùng cài Upstash Redis free qua Vercel Storage, env `KV_REST_API_*` tự set, code ưu tiên KV nên không đổi code; redeploy để nhận env, tạo key mới ở `/connect-muse`.
